@@ -1,9 +1,11 @@
-
 pipeline {
     agent any
 
-    stages {
+    options {
+        disableConcurrentBuilds()
+    }
 
+    stages {
         stage('Check Docker') {
             steps {
                 bat 'docker version'
