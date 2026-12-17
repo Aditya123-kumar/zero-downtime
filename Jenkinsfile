@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -22,6 +23,24 @@ pipeline {
                         'DB_USER=appuser'
                     ]) {
                         bat 'docker compose -p downtime build green'
+                    }
+                }
+            }
+        }
+
+        stage('Deploy Green') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'db-password',
+                        variable: 'DB_PASSWORD'
+                    )
+                ]) {
+                    withEnv([
+                        'DB_NAME=demoapp',
+                        'DB_USER=appuser'
+                    ]) {
+                        bat 'docker compose -p downtime up -d --no-deps --no-build green'
                     }
                 }
             }
