@@ -9,7 +9,7 @@ pipeline {
             }
         }
 
-        stage('Check Database Credentials') {
+        stage('Build Green Image') {
             steps {
                 withCredentials([
                     string(
@@ -17,7 +17,12 @@ pipeline {
                         variable: 'DB_PASSWORD'
                     )
                 ]) {
-                    bat 'if defined DB_PASSWORD (echo Database credential loaded successfully) else (exit /b 1)'
+                    withEnv([
+                        'DB_NAME=demoapp',
+                        'DB_USER=appuser'
+                    ]) {
+                        bat 'docker compose -p downtime build green'
+                    }
                 }
             }
         }
