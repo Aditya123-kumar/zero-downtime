@@ -17,7 +17,7 @@ def get_db_connection():
         port=os.getenv("DB_PORT", "5432"),
         database=os.getenv("DB_NAME", "demoapp"),
         user=os.getenv("DB_USER", "appuser"),
-        password=os.getenv("DB_PASSWORD", "localdev123")
+        password=os.environ["DB_PASSWORD"]
     )
 
 
