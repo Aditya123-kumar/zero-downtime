@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -6,6 +7,7 @@ pipeline {
     }
 
     stages {
+
         stage('Check Docker') {
             steps {
                 bat 'docker version'
@@ -42,6 +44,7 @@ pipeline {
             steps {
                 script {
                     try {
+                        // Deploy new Green version
                         withCredentials([
                             string(
                                 credentialsId: 'db-password',
@@ -56,14 +59,22 @@ pipeline {
                             }
                         }
 
-                        bat 'curl.exe --fail --silent --show-error http://localhost:8002/health'
-                        bat 'curl.exe --fail --silent --show-error http://localhost:8002/employees'
+                        // Verify Green health with retries
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/health'
+
+                        // Verify PostgreSQL connectivity
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/employees'
+
+                        echo 'Green deployment successful!'
 
                     } catch (err) {
+
                         echo 'Green deployment failed! Starting automatic rollback...'
 
+                        // Restore previous image
                         bat 'docker tag downtime-green:rollback downtime-green:latest'
 
+                        // Recreate Green using previous image
                         withCredentials([
                             string(
                                 credentialsId: 'db-password',
@@ -78,8 +89,11 @@ pipeline {
                             }
                         }
 
-                        bat 'curl.exe --fail --silent --show-error http://localhost:8002/health'
-                        bat 'curl.exe --fail --silent --show-error http://localhost:8002/employees'
+                        // Verify rollback health with retries
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/health'
+
+                        // Verify database connectivity after rollback
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/employees'
 
                         echo 'Rollback successful. Previous Green version is healthy.'
 
