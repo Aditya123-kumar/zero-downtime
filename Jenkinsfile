@@ -45,5 +45,12 @@ pipeline {
                 }
             }
         }
+
+        stage('Verify Green Health') {
+            steps {
+                bat 'curl.exe --fail --silent --show-error http://localhost:8002/health'
+                bat 'curl.exe --fail --silent --show-error http://localhost:8002/employees'
+            }
+        }
     }
 }
