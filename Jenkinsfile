@@ -60,10 +60,10 @@ pipeline {
                         }
 
                         // Verify Green health with retries
-                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/health'
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --retry-all-errors --fail --silent --show-error http://localhost:8002/health'
 
                         // Verify PostgreSQL connectivity
-                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/employees'
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --retry-all-errors --fail --silent --show-error http://localhost:8002/employees'
 
                         echo 'Green deployment successful!'
 
@@ -90,10 +90,10 @@ pipeline {
                         }
 
                         // Verify rollback health with retries
-                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/health'
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --retry-all-errors --fail --silent --show-error http://localhost:8002/health'
 
                         // Verify database connectivity after rollback
-                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --fail --silent --show-error http://localhost:8002/employees'
+                        bat 'curl.exe --retry 10 --retry-delay 2 --retry-connrefused --retry-all-errors --fail --silent --show-error http://localhost:8002/employees'
 
                         echo 'Rollback successful. Previous Green version is healthy.'
 
